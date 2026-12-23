@@ -55,6 +55,7 @@ landed="$(pactl list sink-inputs | awk '
   exit 1
 }
 
+mkdir -p "$here/spectral"
 printf '\n%s @ %s Hz\n' "$label" "$freq"
 printf '%5s  %s\n' "vol" "microphone"
 for pct in 40 55 70 85 100; do
