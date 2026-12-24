@@ -27,6 +27,9 @@ hw="$(pactl list sinks short |
   exit 1
 }
 
+spectral="${XDG_CACHE_HOME:-$HOME/.cache}/omarchy-audio-tuner/spectral"
+mkdir -p "$spectral"
+
 previous_default="$(pactl get-default-sink)"
 previous_volume="$(pactl get-sink-volume "$hw" | awk 'NR==1 {print $3}')"
 restore() {
@@ -55,13 +58,12 @@ landed="$(pactl list sink-inputs | awk '
   exit 1
 }
 
-mkdir -p "$here/spectral"
 printf '\n%s @ %s Hz\n' "$label" "$freq"
 printf '%5s  %s\n' "vol" "microphone"
 for pct in 40 55 70 85 100; do
   pactl set-sink-volume "$hw" "$((65536 * pct / 100))"
   sleep 1.2
-  cap="$here/spectral/mic-$label-$freq-$pct.wav"
+  cap="$spectral/mic-$label-$freq-$pct.wav"
   ffmpeg -hide_banner -loglevel error -y -f pulse -i "$mic" \
     -t 1.5 -ac 1 -ar 48000 -acodec pcm_s16le "$cap"
   printf '%4s%%  %s\n' "$pct" "$(python3 "$here/analyze-tone.py" "$cap" "$freq")"
